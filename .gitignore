@@ -1,0 +1,17 @@
+*
+!/.gitignore
+!/README.md
+!/Millennium-LICENSE.md
+!/SoulsCloud.cs
+!/SoulsCloud.manifest
+!/Setup.cs
+!/build.ps1
+!/plugin/
+!/plugin/millennium.toml
+!/plugin/backend/
+!/plugin/backend/main.lua
+!/plugin/frontend/
+!/plugin/frontend/index.tsx
+!/tests/
+!/tests/sync.py
+!/tests/install.py

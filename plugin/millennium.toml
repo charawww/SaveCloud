@@ -1,0 +1,17 @@
+[plugin]
+id = "local.soulscloud"
+name = "SoulsCloud"
+version = "1.1.0"
+author = "charawww"
+description = "Dark Souls II & III · OneDrive"
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+[frontend]
+entry = "frontend/index.tsx"
+[compiler]
+output_path = "../local.soulscloud.star"
+[patches]
+debug = false
+
+
