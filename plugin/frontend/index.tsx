@@ -1,6 +1,6 @@
 import { definePlugin } from 'millennium';
 import { useState,useEffect } from 'react';
-const states={empty:'尚无存档',ok:'已是最新',checking:'正在同步',pending:'等待同步',playing:'游戏中',error:'同步失败',conflict:'存档冲突',idle:'待检查'};
+const states={offline:'仅本机',empty:'尚无存档',ok:'已是最新',checking:'正在同步',pending:'等待同步',playing:'游戏中',error:'同步失败',conflict:'存档冲突',idle:'待检查'};
 function Status({id,Row,Icon,iconClass,styleName}){
  const [result,update]=useState({id:'',value:'idle'});
  useEffect(()=>{
@@ -19,5 +19,3 @@ function Status({id,Row,Icon,iconClass,styleName}){
 /** @ffi */
 export const Souls={Status};
 export default definePlugin(()=>({title:'SoulsCloud',content:<div>OneDrive · 黑暗之魂 II 原罪学者、黑暗之魂 III。点击游戏页云状态可以回档。</div>}));
-
-

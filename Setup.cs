@@ -14,7 +14,7 @@ using P = System.IO.Path;
 
 class Setup
 {
-    const string Title = "SoulsCloud 1.1 · Steam / OneDrive";
+    const string Title = "SoulsCloud 1.2 · Steam / OneDrive";
     const string Plugin = "local.soulscloud";
     static string steam, home, od, roam, account, vdf, exe, originalVdf;
     static bool remove;
@@ -72,12 +72,12 @@ class Setup
         string original = originalVdf = Read(vdf), v = original, nl = v.Contains("\r\n") ? "\r\n" : "\n";
         string libraries = J(steam, "steamapps", "libraryfolders.vdf");
         string installed = File.Exists(libraries) ? Read(libraries) : null;
-        foreach (string id in new[] { "335300", "374320" })
+        foreach (GameSpec spec in GameSpec.All)
         {
-            string name = id == "335300" ? "DS2SOFS0000.sl2" : "DS30000.sl2";
-            string folder = id == "335300" ? "DarkSoulsII" : "DarkSoulsIII";
+            string id = spec.Id, name = spec.FileName;
+            string folder = spec.Process;
             var blocks = Regex.Matches(v, "(?m)^([\\t ]*)\"" + id + "\"\\s*\\{[\\s\\S]*?^\\1\\}");
-            bool exists = File.Exists(J(roam, folder, account, name)) || File.Exists(J(od, "SoulsCloud", account, id, name));
+            bool exists = File.Exists(spec.SavePath(roam, account)) || File.Exists(J(spec.CloudDir(od, account), name)) || File.Exists(J(spec.LegacyDir(od, account), name));
             if (installed != null) exists = Regex.IsMatch(installed, "(?m)^\\s*\"" + id + "\"\\s+\"[0-9]+\"\\s*$");
             if (!remove && !exists) continue;
             if (blocks.Count == 0 && !remove)
@@ -112,6 +112,8 @@ class Setup
             }
             ids.Add(id);
         }
+        Require(!remove || v.IndexOf("SoulsCloud.exe", StringComparison.OrdinalIgnoreCase) < 0,
+            "有启动项仍引用 SoulsCloud.exe。请检查自定义启动项，未卸载任何文件。");
         Require(remove || ids.Count > 0, "未检测到可配置的游戏。请先在 Steam 中运行游戏并存档，退出后重试。换机时请先等 OneDrive 下载完成。");
         if (v != original)
         {
@@ -160,6 +162,17 @@ class Setup
         }
         else
         {
+#if !TEST
+            string cid = Convert.ToString(Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\OneDrive\Accounts\Personal", "cid", ""));
+            Require(!String.IsNullOrWhiteSpace(cid), "无法确认个人 OneDrive 账号，请检查登录状态。");
+            string binding = J(home, "drive.txt");
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                string fingerprint = BitConverter.ToString(sha.ComputeHash(utf.GetBytes(cid.ToUpperInvariant())));
+                Require(!File.Exists(binding) || Read(binding) == fingerprint, "个人 OneDrive 账号已变化，请切回原账号。");
+                Put(binding, fingerprint);
+            }
+#endif
             changes[star] = Resource("plugin"); changes[exe] = Resource("launcher");
             Put(J(home, "account.txt"), account); Put(J(home, "enabled.txt"), "OneDrive Personal");
         }
@@ -212,9 +225,9 @@ class Setup
 #endif
             Closed(); exe = J(home, "SoulsCloud.exe"); Account(); LaunchOptions(); Framework();
 #if !TEST
-            string games = string.Join("、", ids.Select(x => x == "335300" ? "黑暗之魂 II 原罪学者" : "黑暗之魂 III"));
+            string games = string.Join("、", GameSpec.All.Where(g => ids.Contains(g.Id)).Select(g => g.Folder));
             string msg = remove ? "移除 SoulsCloud 插件和它添加的启动项？\n保留存档、历史、账号绑定和 Millennium。" :
-             "为 " + games + " 配置启动项，并启用 Millennium 界面插件？\n\nSteam ID 尾号 " + Convert.ToInt64(account, 16).ToString().Substring(13) + "\n个人 OneDrive：" + od + "\n\n将备份 Steam 配置并同步 .sl2 存档。请先确认 OneDrive 已同步。Millennium 会加载到 Steam 客户端。";
+             "为 " + games + " 配置启动项，并启用 Millennium 界面插件？\n\nSteam ID 尾号 " + Convert.ToInt64(account, 16).ToString().Substring(13) + "\n个人 OneDrive：" + J(od, "cloud") + "\n\n将备份 Steam 配置并同步 .sl2 存档。请先确认 OneDrive 已同步。Millennium 会加载到 Steam 客户端。";
             if (MessageBox.Show(msg, Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return 0;
 #endif
             Commit();
@@ -227,8 +240,11 @@ class Setup
                 {
                     p.WaitForExit();
                     var state = J(home, id, "status.txt");
-                    string label = p.ExitCode != 0 ? "首次启动时检查存档" : Read(state) == "empty" ? "等待首次存档" : Read(state) == "ok" ? "已是最新" : "等待 OneDrive 同步";
-                    summary += (id == "335300" ? "黑暗之魂 II" : "黑暗之魂 III") + " · " + label + "\n";
+                    string value = File.Exists(state) ? Read(state) : "";
+                    string label = p.ExitCode == 1 ? "同步失败，请检查本机 error.txt" : value == "conflict" ? "存档冲突，启动时选择" :
+                        value == "offline" ? "OneDrive 未运行" : value == "empty" ? "等待首次存档" :
+                        p.ExitCode != 0 ? "首次启动时检查存档" : value == "ok" ? "已是最新" : "等待 OneDrive 同步";
+                    summary += GameSpec.All.Single(g => g.Id == id).Folder + " · " + label + "\n";
                 }
             }
             if (MessageBox.Show("配置已写入。\n" + summary + "\n现在打开 Steam 吗？", Title, MessageBoxButtons.YesNo) == DialogResult.Yes) Process.Start(J(steam, "steam.exe"));
@@ -246,4 +262,3 @@ class Setup
         }
     }
 }
-

@@ -17,7 +17,7 @@ try {
 } finally { Pop-Location }
 function Build-Program {
     param([string[]]$Options)
-    & $csc /nologo /codepage:65001 /optimize+ /platform:x64 /win32manifest:SoulsCloud.manifest @Options
+    & $csc /nologo /codepage:65001 /optimize+ /platform:x64 /win32manifest:SoulsCloud.manifest @Options Games.cs
     if ($LASTEXITCODE) { throw 'C# compilation failed' }
 }
 $setup = @('/r:System.IO.Compression.dll','/r:System.Web.Extensions.dll','/resource:work\millennium.zip,framework','/resource:Millennium-LICENSE.md,license','/resource:local.soulscloud.star,plugin','/resource:work\SoulsCloud.exe,launcher','Setup.cs')
@@ -32,4 +32,3 @@ if ($Test) {
     if ($LASTEXITCODE) { throw 'Installer tests failed' }
 }
 Get-FileHash dist\SoulsCloud-Setup.exe
-

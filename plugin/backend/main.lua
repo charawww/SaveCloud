@@ -1,5 +1,6 @@
 local millennium = require("millennium")
 local utils = require("utils")
+local lastCheck = {}
 local function valid(id)
  return id == "335300" or id == "374320"
 end
@@ -12,6 +13,10 @@ function cloudStatus(id)
  if not f then return "idle" end
  local r=f:read("*a")
  f:close()
+ if r == "pending" and os.time() - (lastCheck[id] or 0) >= 30 then
+  lastCheck[id] = os.time()
+  utils.exec('start "" /b "%LOCALAPPDATA%\\SoulsCloud\\SoulsCloud.exe" '..id..' confirm')
+ end
  return r
 end
 ---@ffi
@@ -36,4 +41,3 @@ return {
   }}
  }}
 }
-
