@@ -58,7 +58,7 @@ class Probe {
     }
 }''',encoding="utf8")
     csc=Path(os.environ["WINDIR"])/"Microsoft.NET/Framework64/v4.0.30319/csc.exe"
-    for source,exe in [(probe,"probe.exe"),(ROOT/"Core/SoulsCloud.cs","sync.exe")]:
+    for source,exe in [(probe,"probe.exe"),(ROOT/"Core/SaveCloud.cs","sync.exe")]:
         subprocess.run([csc,"/nologo","/codepage:65001","/define:TEST","/out:"+str(base/exe),
                         source,ROOT/"Core/GameSpec.cs",base/"Catalog.g.cs"],check=True)
     subprocess.run([base/"probe.exe"],check=True)

@@ -19,14 +19,14 @@ try {
 } finally { Pop-Location }
 function Build-Program {
     param([string[]]$Options)
-    & $csc /nologo /codepage:65001 /optimize+ /platform:x64 /win32manifest:SoulsCloud.manifest @Options Core\GameSpec.cs work\Catalog.g.cs
+    & $csc /nologo /codepage:65001 /optimize+ /platform:x64 /win32manifest:SaveCloud.manifest @Options Core\GameSpec.cs work\Catalog.g.cs
     if ($LASTEXITCODE) { throw 'C# compilation failed' }
 }
-$setup = @('/r:System.IO.Compression.dll','/r:System.Web.Extensions.dll','/resource:work\millennium.zip,framework','/resource:Millennium-LICENSE.md,license','/resource:work\local.soulscloud.star,plugin','/resource:work\SoulsCloud.exe,launcher','Installer\Setup.cs')
-Build-Program @('/target:winexe','/out:work\SoulsCloud.exe','Core\SoulsCloud.cs')
-Build-Program (@('/target:winexe','/out:dist\SoulsCloud-Setup.exe') + $setup)
+$setup = @('/r:System.IO.Compression.dll','/r:System.Web.Extensions.dll','/resource:work\millennium.zip,framework','/resource:Millennium-LICENSE.md,license','/resource:work\local.savecloud.star,plugin','/resource:work\SaveCloud.exe,launcher','Installer\Setup.cs')
+Build-Program @('/target:winexe','/out:work\SaveCloud.exe','Core\SaveCloud.cs')
+Build-Program (@('/target:winexe','/out:dist\SaveCloud-Setup.exe') + $setup)
 if ($Test) {
-    Build-Program @('/define:TEST','/out:work\test.exe','Core\SoulsCloud.cs')
+    Build-Program @('/define:TEST','/out:work\test.exe','Core\SaveCloud.cs')
     Build-Program (@('/define:TEST','/out:work\setup-test.exe') + $setup)
     python -B tests/catalog.py
     if ($LASTEXITCODE) { throw 'Catalog tests failed' }
@@ -35,4 +35,4 @@ if ($Test) {
     python tests/install.py
     if ($LASTEXITCODE) { throw 'Installer tests failed' }
 }
-Get-FileHash dist\SoulsCloud-Setup.exe
+Get-FileHash dist\SaveCloud-Setup.exe

@@ -14,8 +14,8 @@ function Status({id,Row,Icon,iconClass,styleName}){
   return ()=>{live=false;clearInterval(timer)};
  },[id]);
  const key=result.id===id?result.value:'idle';
- return <Row classNames={styleName} force_icon={true} icon={<Icon className={iconClass} uploaded={key==='ok'} error={key==='error'||key==='conflict'} />} label="云状态" strTooltip="SoulsCloud · OneDrive 上次检查结果。点击查看本地历史存档" on_click={()=>backend.showHistory(id)}>{states[key]||states.idle}</Row>;
+ return <Row classNames={styleName} force_icon={true} icon={<Icon className={iconClass} uploaded={key==='ok'} error={key==='error'||key==='conflict'} />} label="云状态" strTooltip="SaveCloud · OneDrive 上次检查结果。点击查看本地历史存档" on_click={()=>backend.showHistory(id)}>{states[key]||states.idle}</Row>;
 }
 /** @ffi */
 export const Souls={Status};
-export default definePlugin(()=>({title:'SoulsCloud',content:<div>OneDrive 存档同步。点击游戏页云状态可以回档。</div>}));
+export default definePlugin(()=>({title:'SaveCloud',content:<div>OneDrive 存档同步。点击游戏页云状态可以回档。</div>}));

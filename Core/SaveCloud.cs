@@ -8,7 +8,7 @@ using System.Security.Cryptography;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using P = System.IO.Path;
-class SoulsCloud
+class SaveCloud
 {
     static string id, game, save, dir, cloud, local, baseline, status, extension;
     static long size;
@@ -285,14 +285,14 @@ class SoulsCloud
             root = (string)Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\OneDrive\Accounts\Personal", "UserFolder", null);
             if (!Directory.Exists(root)) throw new Exception("未找到个人 OneDrive。");
 
-            local = Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SoulsCloud", id);
+            local = Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SaveCloud", id);
             save = spec.SavePath(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), user);
 #endif
             dir = spec.CloudDir(root, user);
             legacy = spec.LegacyDir(root, user);
             Directory.CreateDirectory(local); pending = Join(local, "pending.txt"); Directory.CreateDirectory(P.GetDirectoryName(save));
             status = Join(local, "status.txt"); baseline = Join(local, "base.txt"); cloud = Join(dir, name);
-            using (var m = new Mutex(false, "Local\\SoulsCloud" + id))
+            using (var m = new Mutex(false, "Local\\SaveCloud" + id))
             {
                 if (!m.WaitOne(0)) return 3;
                 try

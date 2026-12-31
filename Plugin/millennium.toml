@@ -1,7 +1,7 @@
 [plugin]
-id = "local.soulscloud"
-name = "SoulsCloud"
-version = "1.3.0"
+id = "local.savecloud"
+name = "SaveCloud"
+version = "1.4.0"
 author = "charawww"
 description = "Steam saves · OneDrive"
 [backend]
@@ -10,6 +10,6 @@ sources = ["backend/**/*.lua"]
 [frontend]
 entry = "frontend/index.tsx"
 [compiler]
-output_path = "../local.soulscloud.star"
+output_path = "../local.savecloud.star"
 [patches]
 debug = false

@@ -9,13 +9,13 @@ end
 ---@return string
 function cloudStatus(id)
  if not valid(id) then return "idle" end
- local f=io.open(utils.getenv("LOCALAPPDATA").."\\SoulsCloud\\"..id.."\\status.txt","r")
+ local f=io.open(utils.getenv("LOCALAPPDATA").."\\SaveCloud\\"..id.."\\status.txt","r")
  if not f then return "idle" end
  local r=f:read("*a")
  f:close()
  if r == "pending" and os.time() - (lastCheck[id] or 0) >= 30 then
   lastCheck[id] = os.time()
-  utils.exec('start "" /b "%LOCALAPPDATA%\\SoulsCloud\\SoulsCloud.exe" '..id..' confirm')
+  utils.exec('start "" /b "%LOCALAPPDATA%\\SaveCloud\\SaveCloud.exe" '..id..' confirm')
  end
  return r
 end
@@ -24,7 +24,7 @@ end
 ---@return string
 function showHistory(id)
  if valid(id) then
-  utils.exec('start "" "%LOCALAPPDATA%\\SoulsCloud\\SoulsCloud.exe" '..id..' restore')
+  utils.exec('start "" "%LOCALAPPDATA%\\SaveCloud\\SaveCloud.exe" '..id..' restore')
  end
  return "done"
 end

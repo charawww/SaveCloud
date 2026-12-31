@@ -4,8 +4,8 @@
 !/Millennium-LICENSE.md
 !/Core/
 !/Core/GameSpec.cs
-!/Core/SoulsCloud.cs
-!/SoulsCloud.manifest
+!/Core/SaveCloud.cs
+!/SaveCloud.manifest
 !/Installer/
 !/Installer/catalog.py
 !/Installer/Setup.cs

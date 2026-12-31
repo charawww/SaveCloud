@@ -1,10 +1,10 @@
-# SoulsCloud
+# SaveCloud
 
-SoulsCloud 在启动游戏前检查本机和 OneDrive 的存档，退出后同步进度，并在 Steam 游戏库显示云状态。v1.3.0 仅支持《黑暗之魂 II 原罪学者》和《黑暗之魂 III》，只装一款也能用。安装程序自动识别游戏和账号，无需手动选路径或编辑 JSON。
+SaveCloud 在启动游戏前检查本机和 OneDrive 的存档，退出后同步进度，并在 Steam 游戏库显示云状态。v1.4.0 仅支持《黑暗之魂 II 原罪学者》和《黑暗之魂 III》，只装一款也能用。安装程序自动识别游戏和账号，无需手动选路径或编辑 JSON。
 
-**[下载 Windows 64 位安装程序](https://github.com/charawww/SoulsCloud/releases/latest/download/SoulsCloud-Setup.exe)**　·　[版本记录和校验值](https://github.com/charawww/SoulsCloud/releases/latest)　·　[下载源码](https://github.com/charawww/SoulsCloud/archive/refs/heads/main.zip)
+**[下载 Windows 64 位安装程序](https://github.com/charawww/SaveCloud/releases/latest/download/SaveCloud-Setup.exe)**　·　[版本记录和校验值](https://github.com/charawww/SaveCloud/releases/latest)　·　[下载源码](https://github.com/charawww/SaveCloud/archive/refs/heads/main.zip)
 
-日常使用只需下载 `SoulsCloud-Setup.exe`，无需编译。程序未做代码签名。请核对下载来源和发布页的 SHA-256，遇到系统安全警告请先停止安装并检查。
+日常使用只需下载 `SaveCloud-Setup.exe`，无需编译。程序未做代码签名。请核对下载来源和发布页的 SHA-256，遇到系统安全警告请先停止安装并检查。
 
 ## 安装
 
@@ -23,7 +23,7 @@ SoulsCloud 在启动游戏前检查本机和 OneDrive 的存档，退出后同�
 
 ## 从旧版升级
 
-**从 v1.2 更新到 v1.3**，退出 Steam 后双击新版安装程序，选择「是」。存档目录、启动项、账号绑定和历史记录沿用原来的设置，无需搬动文件。
+**SoulsCloud 从 v1.4.0 起更名为 SaveCloud。** v1.2 和 v1.3 用户先退出 Steam，直接运行新版安装程序，选择「是」更新。无需卸载旧版。安装程序会把本地目录从 `%LOCALAPPDATA%\SoulsCloud` 移到 `%LOCALAPPDATA%\SaveCloud`，保留账号绑定、同步记录和历史备份，并更新两款游戏的启动项和 Millennium 插件。游戏原件和 OneDrive 的 `cloud` 目录不变。若新旧本地目录同时存在，安装程序会停止，避免覆盖。
 
 **从 v1.1 更新**，先退出游戏，等旧电脑的 OneDrive 同步完成，再退出 Steam 并运行新版安装程序。确认使用原来的个人 OneDrive。新版会把旧存档复制到以下目录，保留原文件。账号目录沿用游戏本身的十六进制目录名。
 
@@ -49,14 +49,14 @@ OneDrive/
 
 ## 文件与隐私
 
-存档由个人 OneDrive 客户端同步，不使用 Valve 的官方 Steam Cloud 服务。SoulsCloud 不向 GitHub 上传存档，也不需要用户输入账号密码。
+存档由个人 OneDrive 客户端同步，不使用 Valve 的官方 Steam Cloud 服务。SaveCloud 不向 GitHub 上传存档，也不需要用户输入账号密码。
 
 | 内容 | 位置 |
 | --- | --- |
 | 当前存档副本 | 个人 OneDrive 下的 `cloud\<游戏英文名>\存档\<账号目录>` |
-| 同步程序、账号绑定、配置备份 | `%LOCALAPPDATA%\SoulsCloud` |
-| 本机历史、状态和错误 | `%LOCALAPPDATA%\SoulsCloud\<AppID>` 下的 `history`、`status.txt`、`error.txt` |
-| 界面插件 | Steam 安装目录下的 `millennium\plugins\local.soulscloud.star` |
+| 同步程序、账号绑定、配置备份 | `%LOCALAPPDATA%\SaveCloud` |
+| 本机历史、状态和错误 | `%LOCALAPPDATA%\SaveCloud\<AppID>` 下的 `history`、`status.txt`、`error.txt` |
+| 界面插件 | Steam 安装目录下的 `millennium\plugins\local.savecloud.star` |
 
 首次安装或升级到 1.2 时，程序在本地保存个人 OneDrive 账号标识的摘要。换账号后同步会暂停，切回原账号即可继续。游戏运行期间不会上传存档，强制关机可能导致本次进度尚未同步。
 
@@ -116,6 +116,6 @@ OneDrive/
 .\build.ps1 -Test
 ```
 
-脚本校验游戏定义，下载并校验 Millennium，使用 Starlight 1.1.7 打包插件，生成 `dist\SoulsCloud-Setup.exe`。省略 `-Test` 可跳过测试。构建所需的软件只需在开发电脑上安装。
+脚本校验游戏定义，下载并校验 Millennium，使用 Starlight 1.1.7 打包插件，生成 `dist\SaveCloud-Setup.exe`。省略 `-Test` 可跳过测试。构建所需的软件只需在开发电脑上安装。
 
 测试覆盖配置校验、单游戏与双游戏安装、升级卸载、模拟启动与退出、超时、冲突、迁移和回档。测试临时添加的虚构游戏不会进入发布包。尚未在两台实体电脑之间验证接续游玩。
