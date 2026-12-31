@@ -1,0 +1,10 @@
+{
+  "name": "DARK SOULS III",
+  "appId": 374320,
+  "process": "DarkSoulsIII.exe",
+  "savePath": "%APPDATA%/DarkSoulsIII/{SteamID}",
+  "saveFiles": [
+    "DS30000.sl2"
+  ],
+  "sizeBytes": 9307472
+}

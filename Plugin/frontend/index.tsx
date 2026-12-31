@@ -18,4 +18,4 @@ function Status({id,Row,Icon,iconClass,styleName}){
 }
 /** @ffi */
 export const Souls={Status};
-export default definePlugin(()=>({title:'SoulsCloud',content:<div>OneDrive · 黑暗之魂 II 原罪学者、黑暗之魂 III。点击游戏页云状态可以回档。</div>}));
+export default definePlugin(()=>({title:'SoulsCloud',content:<div>OneDrive 存档同步。点击游戏页云状态可以回档。</div>}));

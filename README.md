@@ -1,6 +1,6 @@
 # SoulsCloud
 
-在 Steam 游戏库里查看《黑暗之魂 II 原罪学者》和《黑暗之魂 III》的 OneDrive 存档状态。只装其中一款也能用。
+SoulsCloud 在启动游戏前检查本机和 OneDrive 的存档，退出后同步进度，并在 Steam 游戏库显示云状态。v1.3.0 仅支持《黑暗之魂 II 原罪学者》和《黑暗之魂 III》，只装一款也能用。安装程序自动识别游戏和账号，无需手动选路径或编辑 JSON。
 
 **[下载 Windows 64 位安装程序](https://github.com/charawww/SoulsCloud/releases/latest/download/SoulsCloud-Setup.exe)**　·　[版本记录和校验值](https://github.com/charawww/SoulsCloud/releases/latest)　·　[下载源码](https://github.com/charawww/SoulsCloud/archive/refs/heads/main.zip)
 
@@ -21,9 +21,11 @@
 
 不支持《黑暗之魂 II》原版。每个 Windows 用户绑定一个 Steam 账号。使用其他启动器、模组或自定义启动项时，请先检查兼容性。程序遇到已有的非空自定义启动项会停止安装。
 
-## 从 1.1 升级到 1.2
+## 从旧版升级
 
-先退出游戏，等旧电脑的 OneDrive 同步完成，再退出 Steam 并运行新版安装程序。确认使用原来的个人 OneDrive。新版会把旧存档复制到以下目录，保留原文件。账号目录沿用游戏本身的十六进制目录名。
+**从 v1.2 更新到 v1.3**，退出 Steam 后双击新版安装程序，选择「是」。存档目录、启动项、账号绑定和历史记录沿用原来的设置，无需搬动文件。
+
+**从 v1.1 更新**，先退出游戏，等旧电脑的 OneDrive 同步完成，再退出 Steam 并运行新版安装程序。确认使用原来的个人 OneDrive。新版会把旧存档复制到以下目录，保留原文件。账号目录沿用游戏本身的十六进制目录名。
 
 ```text
 OneDrive/
@@ -34,7 +36,7 @@ OneDrive/
         └── 存档/<账号目录>/DS30000.sl2
 ```
 
-**所有电脑都要升级。** 1.1 仍会读写旧的 `SoulsCloud/<账号目录>/<AppID>`，与新版不会互相同步。迁移只在新文件不存在时复制。两边都有文件时保留新目录的文件，旧目录留作备份。升级前如果两台电脑各自玩过，请先分别备份并确认哪份进度需要保留。
+**仍在使用 v1.1 的电脑都要升级。** v1.1 仍会读写旧的 `SoulsCloud/<账号目录>/<AppID>`，与新版不会互相同步。迁移只在新文件不存在时复制。两边都有文件时保留新目录的文件，旧目录留作备份。升级前如果两台电脑各自玩过，请先分别备份并确认哪份进度需要保留。
 
 ## 换电脑与回档
 
@@ -66,20 +68,54 @@ OneDrive/
 
 安装程序内含 [Millennium 3.10.0](https://github.com/SteamClientHomebrew/Millennium/releases/tag/v3.10.0) 和 [许可声明](Millennium-LICENSE.md)，已有框架时会复用。Millennium 会加载到 Steam 客户端。Steam 更新可能导致云状态图标消失，启动项和界面插件可以分开排查。本项目与 Valve、FromSoftware 和 Bandai Namco 无隶属关系。
 
-## 从源码构建
+## 给开发者
 
-在 Windows x64 上准备 PowerShell、.NET Framework 4.8、Node.js 和 npm。运行测试另需 Python 3。在源码根目录执行以下命令。
+### 项目结构
+
+| 目录 | 用途 |
+| --- | --- |
+| [Games](Games) | 每款游戏一份 JSON。当前只有[原罪学者](Games/DarkSoulsII.json)和[魂 3](Games/DarkSoulsIII.json)。 |
+| [Core](Core) | 解析存档路径，启动游戏，检查 OneDrive 状态，处理冲突、备份和回档。 |
+| [Installer](Installer) | 构建时校验配置，安装时识别已安装游戏、备份并更新启动项。 |
+| [Plugin](Plugin) | Millennium 界面插件。只在清单内的游戏页添加云状态和回档入口。 |
+| [tests](tests) | 用临时目录、模拟存档和测试进程验证安装及同步。 |
+
+### 增加同类游戏
+
+在 `Games/` 下新建一份 JSON，重新构建并安装。下面是魂 3 实际使用的配置。
+
+```json
+{
+  "name": "DARK SOULS III",
+  "appId": 374320,
+  "process": "DarkSoulsIII.exe",
+  "savePath": "%APPDATA%/DarkSoulsIII/{SteamID}",
+  "saveFiles": [
+    "DS30000.sl2"
+  ],
+  "sizeBytes": 9307472
+}
+```
+
+| 字段 | 约定 |
+| --- | --- |
+| `name` | 游戏显示名，也是 OneDrive 下的目录名。改名需要迁移已有存档。 |
+| `appId` | Steam AppID，必须唯一。 |
+| `process` | Steam 直接启动且在游戏期间持续运行的 EXE 文件名。 |
+| `savePath` | 存档父目录。支持 `%APPDATA%`、`%LOCALAPPDATA%` 和 `%DOCUMENTS%`。可选的 `{SteamID}` 代表 SteamID64 对应的 16 位十六进制目录名。 |
+| `saveFiles` | 当前只接受一个固定文件名，带扩展名，不支持通配符。 |
+| `sizeBytes` | 存档的固定字节数。大小不符时暂停同步，防止截断文件覆盖有效进度。 |
+
+[配置生成器](Installer/catalog.py) 从同一组 JSON 生成安装器与同步程序使用的 C# 清单，以及 Steam 插件的 AppID 白名单。清单随安装包发布。已安装的程序不会读本机临时放置的 JSON。多文件、可变大小存档、其他账号目录规则或独立启动器还需要扩展代码。发布新适配前，请确认游戏没有官方云存档，并实测存档格式及进程生命周期。
+
+### 构建与验证
+
+在 Windows x64 上准备 PowerShell、.NET Framework 4.8、Node.js、npm 和 Python 3.9 或更新版本。在源码根目录运行以下命令。
 
 ```powershell
 .\build.ps1 -Test
 ```
 
-构建脚本下载并校验 Millennium，安装 Starlight 1.1.7，编译插件与启动器，生成 `dist\SoulsCloud-Setup.exe`。测试使用临时目录和模拟存档，不改动实际游戏。只构建时可省略 `-Test`。
+脚本校验游戏定义，下载并校验 Millennium，使用 Starlight 1.1.7 打包插件，生成 `dist\SoulsCloud-Setup.exe`。省略 `-Test` 可跳过测试。构建所需的软件只需在开发电脑上安装。
 
-- [Games.cs](Games.cs) 集中定义游戏名称、AppID、进程、文件名、大小及目录。添加新游戏时还需要适配 Steam 界面白名单，并测试实际存档格式。
-- [Setup.cs](Setup.cs) 负责识别游戏、备份配置、安装和卸载。
-- [SoulsCloud.cs](SoulsCloud.cs) 负责启动游戏、比对存档、同步和回档。
-- [plugin](plugin) 包含 Steam 界面和 Lua 后端。
-- [tests](tests) 覆盖单游戏、双游戏、初次存档、换机、冲突、异常大小、历史版本和卸载。
-
-1.1 版已在一台 Windows 电脑上验证 Steam 界面和 OneDrive 首次备份。1.2 版使用临时目录、模拟存档和测试进程检查安装、迁移、超时、冲突、启动前下载和退出后上传。尚未在两台实体电脑上验证跨机接续进度。
+测试覆盖配置校验、单游戏与双游戏安装、升级卸载、模拟启动与退出、超时、冲突、迁移和回档。测试临时添加的虚构游戏不会进入发布包。尚未在两台实体电脑之间验证接续游玩。

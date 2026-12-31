@@ -10,7 +10,7 @@ using Microsoft.Win32;
 using P = System.IO.Path;
 class SoulsCloud
 {
-    static string id, game, save, dir, cloud, local, baseline, status;
+    static string id, game, save, dir, cloud, local, baseline, status, extension;
     static long size;
     static bool test = false;
     static string Join(params string[] p) { return P.Combine(p); }
@@ -45,12 +45,12 @@ class SoulsCloud
     {
         if (h == "") return;
         var b = Join(local, "history"); Directory.CreateDirectory(b);
-        var files = Directory.GetFiles(b, "*.sl2").Where(x => System.Text.RegularExpressions.Regex.IsMatch(P.GetFileName(x), @"^\d{8}-\d{6}-\d{7}-[A-F0-9]{64}\.sl2$")).OrderByDescending(x => x).ToArray();
+        var files = Directory.GetFiles(b, "*" + extension).Where(x => System.Text.RegularExpressions.Regex.IsMatch(P.GetFileName(x), @"^\d{8}-\d{6}-\d{7}-[A-F0-9]{64}" + System.Text.RegularExpressions.Regex.Escape(extension) + "$")).OrderByDescending(x => x).ToArray();
         // Compare all matching names, not just the newest. Otherwise every upload
         // archives the old cloud copy and the new local copy twice.
-        if (files.Any(x => x.EndsWith("-" + h + ".sl2", StringComparison.Ordinal)
+        if (files.Any(x => x.EndsWith("-" + h + extension, StringComparison.Ordinal)
             && new FileInfo(x).Length == size && Hash(x) == h)) return;
-        Write(Join(b, DateTime.Now.ToString("yyyyMMdd-HHmmss-fffffff") + "-" + h + ".sl2"), p, h);
+        Write(Join(b, DateTime.Now.ToString("yyyyMMdd-HHmmss-fffffff") + "-" + h + extension), p, h);
         foreach (var f in files.Skip(19)) File.Delete(f);
     }
     [DllImport("cldapi.dll")] static extern uint CfGetPlaceholderStateFromFindData(IntPtr info);
@@ -107,7 +107,7 @@ class SoulsCloud
     {
         CheckAccount();
         if (Offline()) throw new Exception("请启动 OneDrive 后重试。");
-        if (Directory.GetFiles(dir, "*.sl2").Any(x => !x.Equals(cloud, StringComparison.OrdinalIgnoreCase)))
+        if (Directory.GetFiles(dir, "*" + extension).Any(x => !x.Equals(cloud, StringComparison.OrdinalIgnoreCase)))
             throw new Exception("发现 OneDrive 冲突副本，请先核对同步目录。");
     }
     static void Migrate()
@@ -115,7 +115,7 @@ class SoulsCloud
         string marker = Join(local, "layout-v2.txt");
         if (File.Exists(marker)) return;
         string old = Join(legacy, P.GetFileName(cloud));
-        if (Directory.Exists(legacy) && Directory.GetFiles(legacy, "*.sl2").Any(x => !x.Equals(old, StringComparison.OrdinalIgnoreCase)))
+        if (Directory.Exists(legacy) && Directory.GetFiles(legacy, "*" + extension).Any(x => !x.Equals(old, StringComparison.OrdinalIgnoreCase)))
             throw new Exception("旧目录存在 OneDrive 冲突副本，请先核对。");
         if (File.Exists(old) && !File.Exists(cloud))
         {
@@ -187,7 +187,7 @@ class SoulsCloud
 #if TEST
             chosen = File.ReadAllText(Join(root, "chosen"));
 #else
-            using (var d = new OpenFileDialog { InitialDirectory = Join(local, "history"), Filter = "存档|*.sl2" })
+            using (var d = new OpenFileDialog { InitialDirectory = Join(local, "history"), Filter = "存档|*" + extension })
             {
                 if (d.ShowDialog() != DialogResult.OK) { Mark(status, previous); return; }
                 chosen = d.FileName;
@@ -196,7 +196,7 @@ class SoulsCloud
             if (!String.Equals(P.GetDirectoryName(P.GetFullPath(chosen)), P.GetFullPath(Join(local, "history")), StringComparison.OrdinalIgnoreCase))
                 throw new Exception("请选择本机历史备份。");
             var h = Hash(chosen);
-            if (h == "" || !chosen.EndsWith("-" + h + ".sl2", StringComparison.Ordinal)) throw new Exception("历史文件校验失败。");
+            if (h == "" || !chosen.EndsWith("-" + h + extension, StringComparison.Ordinal)) throw new Exception("历史文件校验失败。");
             if (!test && MessageBox.Show("将此历史版本恢复到游戏和 OneDrive？", game, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
             { Mark(status, previous); return; }
             byte[] bytes = File.ReadAllBytes(chosen);
@@ -268,6 +268,7 @@ class SoulsCloud
             if (spec == null) return 2;
             game = spec.Process; size = spec.Size;
             string name = spec.FileName;
+            extension = P.GetExtension(name);
             string mode = args[1];
 #if TEST
    test=true;size=4;

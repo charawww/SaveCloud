@@ -14,7 +14,7 @@ using P = System.IO.Path;
 
 class Setup
 {
-    const string Title = "SoulsCloud 1.2 · Steam / OneDrive";
+    const string Title = "SoulsCloud 1.3 · Steam / OneDrive";
     const string Plugin = "local.soulscloud";
     static string steam, home, od, roam, account, vdf, exe, originalVdf;
     static bool remove;
@@ -27,7 +27,7 @@ class Setup
     static void Closed()
     {
 #if !TEST
-        foreach (var n in new[] { "steam", "DarkSoulsII", "DarkSoulsIII", "SoulsCloud" })
+        foreach (var n in GameSpec.All.Select(g => g.Process).Concat(new[] { "steam", "SoulsCloud" }))
             Require(!Running(n), "请先退出游戏，从 Steam 左上角选择「Steam → 退出」，等同步完成后再运行安装程序。");
 #endif
     }
@@ -227,7 +227,7 @@ class Setup
 #if !TEST
             string games = string.Join("、", GameSpec.All.Where(g => ids.Contains(g.Id)).Select(g => g.Folder));
             string msg = remove ? "移除 SoulsCloud 插件和它添加的启动项？\n保留存档、历史、账号绑定和 Millennium。" :
-             "为 " + games + " 配置启动项，并启用 Millennium 界面插件？\n\nSteam ID 尾号 " + Convert.ToInt64(account, 16).ToString().Substring(13) + "\n个人 OneDrive：" + J(od, "cloud") + "\n\n将备份 Steam 配置并同步 .sl2 存档。请先确认 OneDrive 已同步。Millennium 会加载到 Steam 客户端。";
+             "为 " + games + " 配置启动项，并启用 Millennium 界面插件？\n\nSteam ID 尾号 " + Convert.ToInt64(account, 16).ToString().Substring(13) + "\n个人 OneDrive：" + J(od, "cloud") + "\n\n将备份 Steam 配置并同步游戏存档。请先确认 OneDrive 已同步。Millennium 会加载到 Steam 客户端。";
             if (MessageBox.Show(msg, Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return 0;
 #endif
             Commit();

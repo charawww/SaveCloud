@@ -2,7 +2,7 @@ local millennium = require("millennium")
 local utils = require("utils")
 local lastCheck = {}
 local function valid(id)
- return id == "335300" or id == "374320"
+ return __ALLOWED_IDS__
 end
 ---@ffi
 ---@param id string
@@ -37,7 +37,7 @@ return {
   find=[[function LJn\(e\)\{return!e\.details\.bCloudEnabledForApp]],
   transforms={{
    match=[[function LJn\(e\)\{return!e\.details\.bCloudEnabledForApp]],
-   replace=[[function LJn(e){if((e.details.unAppID===335300||e.details.unAppID===374320)&&#{{self}}?.Souls?.Status)return (0,Y.jsx)(#{{self}}.Souls.Status,{id:String(e.details.unAppID),Row:sW,Icon:ka,iconClass:dKn,styleName:U(zU,BU,DKn)});return!e.details.bCloudEnabledForApp]]
+   replace=[[function LJn(e){if((__APP_FILTER__)&&#{{self}}?.Souls?.Status)return (0,Y.jsx)(#{{self}}.Souls.Status,{id:String(e.details.unAppID),Row:sW,Icon:ka,iconClass:dKn,styleName:U(zU,BU,DKn)});return!e.details.bCloudEnabledForApp]]
   }}
  }}
 }

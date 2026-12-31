@@ -1,0 +1,10 @@
+{
+  "name": "DARK SOULS II Scholar of the First Sin",
+  "appId": 335300,
+  "process": "DarkSoulsII.exe",
+  "savePath": "%APPDATA%/DarkSoulsII/{SteamID}",
+  "saveFiles": [
+    "DS2SOFS0000.sl2"
+  ],
+  "sizeBytes": 8251680
+}
